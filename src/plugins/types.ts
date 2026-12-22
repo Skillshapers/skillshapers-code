@@ -17,7 +17,7 @@ export interface Part {
   optional?: boolean;
   enabledByDefault?: boolean;
   pins: PinSpec[];
-  sim?: { min: number; max: number; start: number; unit?: string; label?: string; rawAtMin?: string | number; rawAtMax?: string | number };
+  sim?: { min: number; max: number; start: number; unit?: string; label?: string; live?: string; rawAtMin?: string | number; rawAtMax?: string | number };
 }
 export interface Setting { id: string; label: string; help?: string; default: number; min: number; max: number }
 export type BlockArg =

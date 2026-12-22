@@ -46,7 +46,7 @@
           "optional": { "type": "boolean" },
           "enabledByDefault": { "type": "boolean" },
           "pins": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "default"], "properties": { "id": { "$ref": "#/definitions/id" }, "label": { "type": "string" }, "default": { "type": "integer", "minimum": 0, "maximum": 28 }, "allowed": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 28 } } } } },
-          "sim": { "type": "object", "additionalProperties": false, "required": ["min", "max", "start"], "properties": { "min": { "type": "number" }, "max": { "type": "number" }, "start": { "type": "number" }, "unit": { "type": "string" }, "label": { "type": "string" }, "rawAtMin": { "anyOf": [{ "type": "string" }, { "type": "number" }] }, "rawAtMax": { "anyOf": [{ "type": "string" }, { "type": "number" }] } } }
+          "sim": { "type": "object", "additionalProperties": false, "required": ["min", "max", "start"], "properties": { "min": { "type": "number" }, "max": { "type": "number" }, "start": { "type": "number" }, "unit": { "type": "string" }, "label": { "type": "string" }, "live": { "type": "string", "description": "Hoe je deze sensor op de echte kit afleest, in de eenheid van de schuif.", "pattern": "^[a-z_]+\\.[a-z_]+\\([^\\n]*\\)$" }, "rawAtMin": { "anyOf": [{ "type": "string" }, { "type": "number" }] }, "rawAtMax": { "anyOf": [{ "type": "string" }, { "type": "number" }] } } }
         }
       }
     },

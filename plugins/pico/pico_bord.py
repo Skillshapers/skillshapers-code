@@ -21,6 +21,9 @@ class PicoBord:
             sleep(0.25)
 
     def temperatuur(self):
-        """Temperatuur van de chip in graden. Meestal iets warmer dan de kamer."""
-        volt = self._temp.read_u16() * 3.3 / 65535
+        """Temperatuur van de chip in graden. Meestal warmer dan de kamer, en per Pico een paar graden anders."""
+        totaal = 0
+        for i in range(50):
+            totaal += self._temp.read_u16()
+        volt = totaal / 50 * 3.3 / 65535
         return round(27 - (volt - 0.706) / 0.001721, 1)

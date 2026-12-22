@@ -9,15 +9,22 @@ import { cleanSvg } from "./KitScene";
 const KIND: Record<Part["kind"], string> = { "analog-in": "meet", "digital-in": "meet", ultrasonic: "meet", "internal-temp": "meet", "digital-out": "doet", "pwm-out": "doet", servo: "beweegt", "onboard-led": "doet" };
 
 /** Sensoren verschuif je zelf, bij de rest lees je de stand af. */
-export function Controls({ board }: { board: SimBoard }) {
+interface Live { on: boolean; busy: boolean; possible: boolean; status: string; toggle(): void }
+
+export function Controls({ board, live }: { board: SimBoard; live: Live }) {
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   useEffect(() => board.onChange(redraw), [board]);
   const state = (p: Part) => { const v = board.value(p.id); return p.kind === "pwm-out" ? (v ? `${v} %` : "uit") : p.kind === "servo" ? `${v}°` : v ? "aan" : "uit"; };
   return (
     <div className="controls">
+      {board.parts.some((p) => p.sim) && <div className="live">
+        <p>{live.on ? "Je ziet nu de echte metingen van je Pico." : "Dit is een simulatie. Schuif zelf aan de sensor."}</p>
+        {live.possible && <button className="btn" disabled={live.busy} onClick={live.toggle}>{live.on ? "Stop met meten" : "Meet met je Pico"}</button>}
+        {live.status && <p role="status">{live.status}</p>}
+      </div>}
       {board.parts.filter((p) => p.sim).map((p) => (
-        <label key={p.id} className="slider"><span>{p.sim!.label ?? p.label}</span><output>{Math.round(board.value(p.id))} {p.sim!.unit}</output>
-          <input id={`sim-${p.id}`} type="range" min={p.sim!.min} max={p.sim!.max} value={board.value(p.id)} step="1" onChange={(e) => board.setInput(p.id, Number(e.target.value))} />
+        <label key={p.id} className="slider"><span>{p.sim!.label ?? p.label}</span><output>{live.on ? board.value(p.id) : Math.round(board.value(p.id))} {p.sim!.unit}</output>
+          <input id={`sim-${p.id}`} type="range" min={p.sim!.min} max={p.sim!.max} value={board.value(p.id)} step={live.on ? "any" : "1"} disabled={live.on} onChange={(e) => board.setInput(p.id, Number(e.target.value))} />
         </label>
       ))}
       <ul className="states">{board.parts.filter((p) => !p.sim).map((p) => <li key={p.id} className={board.value(p.id) && p.kind !== "servo" ? "on" : ""}>{p.label}: <b>{state(p)}</b></li>)}</ul>

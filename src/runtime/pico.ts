@@ -67,6 +67,21 @@ export class Pico {
     } catch (e) { this.raw = false; throw e; }
     await this.leave(true);
   }
+  /** Laat de Pico blijven meten. Regels komen binnen via onOutput; main.py blijft staan zoals hij was. */
+  async measure(files: Record<string, string>, code: string) {
+    try {
+      await this.enter();
+      for (const [name, content] of Object.entries(files)) await this.writeFile(name, content);
+      // Een eerder geladen stuurbestand vergeten, anders draait de oude versie.
+      await this.exec(`import sys\nfor m in ${JSON.stringify(Object.keys(files).map((f) => f.replace(/\.py$/, "")))}:\n    sys.modules.pop(m, None)\n`);
+      await this.t.write(code + "\x04");
+      await this.until("OK");
+    } catch (e) { this.raw = false; throw e; }
+    const rest = this.buf;
+    this.buf = "";
+    this.raw = false;
+    if (rest) this.onOutput(rest);
+  }
   /**
    * Stopt het programma en maakt alle uitgangen laag, zodat een pomp nooit blijft lopen.
    * Bewust laag en niet 'loslaten' (Pin.IN): de RP2350 van de Pico 2 kan een losgelaten pin halfhoog vasthouden (erratum E9).

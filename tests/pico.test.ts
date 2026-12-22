@@ -1,7 +1,8 @@
 import { expect, it } from "vitest";
 import { plugins } from "../src/plugins/registry";
 import { Pico, type Transport } from "../src/runtime/pico";
-import { FAKE_PICO } from "./helpers";
+import { liveProgram, liveReader } from "../src/runtime/live";
+import { allOn, FAKE_PICO } from "./helpers";
 
 /** Een 'Pico' zonder hardware: de echte MicroPython-REPL, met hetzelfde raw-REPL-protocol als over USB. */
 async function fakeSerial() {
@@ -36,3 +37,22 @@ it("geeft een duidelijke melding als er niets antwoordt", async () => {
   await expect(new Pico(doof).stop([14])).rejects.toThrow("MicroPython");
 });
 
+
+it("leest de echte sensoren van elke kit, en daarna werkt de verbinding nog", async () => {
+  for (const kit of plugins.filter((p) => p.manifest.target === "pico")) {
+    const { transport } = await fakeSerial();
+    const pico = new Pico(transport);
+    const seen: Record<string, number> = {};
+    pico.onOutput = liveReader((id, v) => { seen[id] = v; });
+    await pico.measure({ [`${kit.manifest.python.module}.py`]: kit.driver }, liveProgram(kit.manifest, allOn(kit)));
+    expect(Object.keys(seen), kit.manifest.id).toEqual(kit.manifest.parts.filter((x) => x.sim).map((x) => x.id));
+    await pico.stop([14]);
+  }
+});
+
+it("plakt metingen die in stukjes binnenkomen weer aan elkaar", () => {
+  const seen: number[] = [];
+  const read = liveReader((_, v) => seen.push(v));
+  read("~meting temp 2"); read("7.5\r\n~meting temp 28.1\r\nrommel\r\n~met");
+  expect(seen).toEqual([27.5, 28.1]);
+});

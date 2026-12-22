@@ -49,7 +49,7 @@
         {"id": "trig", "label": "TRIG", "default": 2},
         {"id": "echo", "label": "ECHO", "default": 3}
       ],
-      "sim": {"min": 2, "max": 200, "start": 120, "unit": "cm", "label": "Afstand tot de kade"}
+      "sim": {"min": 2, "max": 200, "start": 120, "unit": "cm", "label": "Afstand tot de kade", "live": "schip.afstand()"}
     },
     {
       "id": "groen",

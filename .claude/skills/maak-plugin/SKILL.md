@@ -32,7 +32,7 @@ Het schema is `schema/plugin.schema.json`. Kijk naar `plugins/slimme-kas/plugin.
 - `renamed`: hernoem je een blok dat al in gebruik is, zet dan hier de oude en nieuwe naam. Anders gaan bewaarde projecten stuk.
 - `blocks`: hooguit 8 per categorie. `text` leest als een gewone zin met `{argument}` erin. `python` is precies één aanroep. `needs` verbergt een blok als het onderdeel uit staat.
 - `kind`: `command` doet iets, `value` geeft een getal of tekst, `boolean` geeft waar of onwaar.
-- `sim`: geef sensoren een schuif in een eenheid die een kind snapt. `effects` laat de wereld reageren, zoals: de pomp maakt de grond natter.
+- `sim`: geef sensoren een schuif in een eenheid die een kind snapt, met `live` als de aanroep die de echte sensor afleest. `effects` laat de wereld reageren, zoals: de pomp maakt de grond natter.
 - `status`: `concept` tot de kit op echte hardware is getest. Alleen een mens zet hem op `klaar`.
 
 ## 4. Teken `scene.svg`

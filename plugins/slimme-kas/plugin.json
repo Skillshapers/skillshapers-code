@@ -53,7 +53,7 @@
           "allowed": [26, 27]
         }
       ],
-      "sim": {"min": 0, "max": 100, "start": 60, "unit": "%", "label": "Bodemvocht", "rawAtMin": "droog", "rawAtMax": "nat"}
+      "sim": {"min": 0, "max": 100, "start": 60, "unit": "%", "label": "Bodemvocht", "live": "kas.bodemvocht()", "rawAtMin": "droog", "rawAtMax": "nat"}
     },
     {
       "id": "pomp",

@@ -8,6 +8,7 @@ import { exampleToWorkspace, usesEvents } from "../blocks/example";
 import { generate, setupLines, type Generated } from "../blocks/generator";
 import { SimBoard } from "../runtime/board";
 import { explainError } from "../runtime/errors";
+import { liveProgram, liveReader } from "../runtime/live";
 import { Pico, PicoError } from "../runtime/pico";
 import { runSim, type Running } from "../runtime/sim";
 import { connectSerial, serialSupported } from "../runtime/webserial";
@@ -168,14 +169,17 @@ function Studio({ plugin, level, setLevel, openKits, reload }: { plugin: Plugin;
 
         <aside>
           <div className="stage" ref={stage} tabIndex={-1} aria-label="Simulatie">{m.target === "browser" ? <VeldScene veld={veld} /> : <KitScene board={board} />}</div>
-          {m.target === "pico" && <Controls board={board} />}
+          {m.target === "pico" && <Controls board={board} live={{
+            on: picoPanel.live, busy: picoPanel.busy, possible: !DEMO && serialSupported() && !!liveProgram(m, config) && !problems.length, status: picoPanel.isOpen ? "" : picoPanel.liveStatus,
+            toggle: () => { stop(); void (picoPanel.live ? picoPanel.stop(outputPins(m, config)) : picoPanel.measure({ [`${m.python.module}.py`]: plugin.driver }, liveProgram(m, config), (id, v) => board.setInput(id, v))); },
+          }} />}
           {problem && <p className="note error" role="alert">{problem}</p>}
           {before && <p className="note undo">Je ziet nu een voorbeeld. <button className="btn" onClick={() => { Blockly.serialization.workspaces.load(before, ws.current!); setBefore(null); }}>Zet mijn blokken terug</button></p>}
           <div className="tabs" role="tablist">{(["opdrachten", ...(m.parts.length ? ["aansluiten"] : []), "logboek"] as Tab[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t[0]!.toUpperCase() + t.slice(1)}</button>)}</div>
           <div className="panel" role="tabpanel">
             {tab === "opdrachten" && <Challenges list={m.challenges.filter((c) => events || !usesEvents(c.example))} onExample={example} />}
             {tab === "aansluiten" && <Wiring m={m} config={config} onChange={(c) => { stop(); setConfig(c); }} />}
-            {tab === "logboek" && <LogView text={log} />}
+            {tab === "logboek" && <><LogView text={log} />{picoPanel.output && <><h3 className="from-pico">Van je Pico</h3><LogView text={picoPanel.output} /></>}</>}
           </div>
         </aside>
       </main>
@@ -231,38 +235,51 @@ function usePico(enabled: boolean) {
   const [isOpen, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [connected, setConnected] = useState(false);
+  const [live, setLive] = useState(false);
   const [status, setStatus] = useState("");
+  const [liveStatus, setLiveStatus] = useState("");
   const [output, setOutput] = useState("");
   const pico = useRef<Pico>(null);
   useEffect(() => () => { void pico.current?.close(); }, [enabled]);
 
-  async function guarded(work: () => Promise<void>) {
+  async function guarded(tell: (text: string) => void, work: () => Promise<void>) {
     setBusy(true);
     try { await work(); } catch (e) {
       const name = (e as Error).name;
-      if (name === "NotFoundError") setStatus("Je hebt nog geen Pico gekozen. Was het lijstje leeg? Dan staat er waarschijnlijk nog geen MicroPython op. Hieronder lees je hoe dat moet.");
-      else if (name === "SecurityError") setStatus("Hier mag de browser geen USB gebruiken. Open de site in een eigen tabblad. Lukt het dan nog niet, vraag dan de beheerder van de school.");
-      else if (name === "InvalidStateError" || name === "NetworkError") setStatus("De Pico is al in gebruik door een ander programma of tabblad. Sluit dat en probeer het opnieuw.");
-      else setStatus(e instanceof PicoError ? e.message : explainError(String(e)));
+      setLive(false);
+      if (name === "NotFoundError") tell("Je hebt nog geen Pico gekozen. Was het lijstje leeg? Dan staat er waarschijnlijk nog geen MicroPython op. Bij 'Zet op de Pico' lees je hoe dat moet.");
+      else if (name === "SecurityError") tell("Hier mag de browser geen USB gebruiken. Open de site in een eigen tabblad. Lukt het dan nog niet, vraag dan de beheerder van de school.");
+      else if (name === "InvalidStateError" || name === "NetworkError") tell("De Pico is al in gebruik door een ander programma of tabblad. Sluit dat en probeer het opnieuw.");
+      else tell(e instanceof PicoError ? e.message : explainError(String(e)));
     }
     setBusy(false);
   }
+  async function connect(): Promise<Pico> {
+    if (!pico.current) {
+      const t = await connectSerial(() => { pico.current = null; setConnected(false); setLive(false); setStatus("De Pico is losgeraakt. Kijk naar de USB-kabel."); setLiveStatus("De Pico is losgeraakt. Kijk naar de USB-kabel."); });
+      pico.current = new Pico(t);
+      setConnected(true);
+    }
+    return pico.current;
+  }
   return {
-    isOpen, busy, connected, status, output, open: () => setOpen(true), close: () => setOpen(false),
-    install: (files: Record<string, string>) => guarded(async () => {
-      if (!pico.current) {
-        const t = await connectSerial(() => { pico.current = null; setConnected(false); setStatus("De Pico is losgeraakt. Kijk naar de USB-kabel."); });
-        pico.current = new Pico(t);
-        pico.current.onOutput = (s) => {
-          setOutput((o) => (o + s).slice(-4000));
-          if (/Traceback|Error:/.test(s)) setStatus(explainError(s));
-        };
-        setConnected(true);
-      }
-      setOutput("");
-      await pico.current.install(files, setStatus);
+    isOpen, busy, connected, live, status, liveStatus, output, open: () => setOpen(true), close: () => setOpen(false),
+    install: (files: Record<string, string>) => guarded(setStatus, async () => {
+      const p = await connect();
+      p.onOutput = (s) => { setOutput((o) => (o + s).slice(-4000)); if (/Traceback|Error:/.test(s)) setStatus(explainError(s)); };
+      setOutput(""); setLive(false); setLiveStatus("");
+      await p.install(files, setStatus);
       setStatus("Klaar. Je programma draait nu op de Pico, ook als je de laptop loskoppelt.");
     }),
-    stop: (pins: number[]) => guarded(async () => { await pico.current?.stop(pins); setStatus("De Pico is gestopt."); }),
+    /** Echte sensorwaarden op het scherm. Het programma op de Pico staat intussen stil. */
+    measure: (files: Record<string, string>, code: string, onValue: (part: string, value: number) => void) => guarded(setLiveStatus, async () => {
+      setLiveStatus("Verbinden met je Pico");
+      const p = await connect();
+      const read = liveReader(onValue);
+      p.onOutput = (s) => { read(s); if (/Traceback|Error:/.test(s)) { setLive(false); setLiveStatus(explainError(s)); } };
+      await p.measure(files, code);
+      setLive(true); setLiveStatus("Je eigen programma staat even stil. Zet het straks opnieuw op de Pico.");
+    }),
+    stop: (pins: number[]) => guarded(setStatus, async () => { await pico.current?.stop(pins); setLive(false); setLiveStatus(""); setStatus("De Pico is gestopt."); }),
   };
 }
