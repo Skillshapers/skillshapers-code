@@ -24,10 +24,11 @@ it("zet bestanden foutloos op de Pico, ook met aanhalingstekens en bijzondere te
 });
 
 it("stop werkt en laat de verbinding bruikbaar achter", async () => {
-  const { transport } = await fakeSerial();
+  const { mp, transport } = await fakeSerial();
   const pico = new Pico(transport);
   await pico.stop([14, 15]);
   await pico.stop([14, 15]);
+  expect(mp.globals.get("p")).toBe(15);
 });
 
 it("geeft een duidelijke melding als er niets antwoordt", async () => {

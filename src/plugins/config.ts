@@ -28,6 +28,10 @@ export function mergeConfig(m: PluginManifest, saved?: Partial<KitConfig>): KitC
 
 export const activeParts = (m: PluginManifest, c: KitConfig): Part[] => m.parts.filter((p) => c.enabled[p.id]);
 
+/** Pinnen die iets aansturen. Die moeten bij Stop laag worden; sensorpinnen laten we met rust. */
+export const outputPins = (m: PluginManifest, c: KitConfig): number[] =>
+  activeParts(m, c).filter((p) => ["digital-out", "pwm-out", "servo"].includes(p.kind)).flatMap((p) => p.pins.map((x) => c.pins[x.id]!));
+
 /** De Pico heeft 8 PWM-blokken; twee pinnen in hetzelfde blok delen hun frequentie. */
 export const pwmSlice = (gp: number) => (gp >> 1) & 7;
 

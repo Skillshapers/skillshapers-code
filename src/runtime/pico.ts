@@ -67,11 +67,14 @@ export class Pico {
     } catch (e) { this.raw = false; throw e; }
     await this.leave(true);
   }
-  /** Stopt het programma en maakt alle gebruikte pinnen stil, zodat een pomp nooit blijft lopen. */
+  /**
+   * Stopt het programma en maakt alle uitgangen laag, zodat een pomp nooit blijft lopen.
+   * Bewust laag en niet 'loslaten' (Pin.IN): de RP2350 van de Pico 2 kan een losgelaten pin halfhoog vasthouden (erratum E9).
+   */
   async stop(pins: number[]) {
     try {
       await this.enter();
-      await this.exec(`from machine import Pin\nfor p in ${JSON.stringify(pins)}:\n    Pin(p, Pin.IN)\n`);
+      await this.exec(`from machine import Pin\nfor p in ${JSON.stringify(pins)}:\n    Pin(p, Pin.OUT, value=0)\n`);
     } catch (e) { this.raw = false; throw e; }
     await this.leave(false);
   }

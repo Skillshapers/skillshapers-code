@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pluginErrors, plugins } from "../src/plugins/registry";
-import { defaultConfig, mergeConfig, wiringProblems } from "../src/plugins/config";
+import { defaultConfig, mergeConfig, outputPins, wiringProblems } from "../src/plugins/config";
 import { SimBoard } from "../src/runtime/board";
 import { runSim } from "../src/runtime/sim";
 import { allBlocks } from "../src/blocks/core";
@@ -68,4 +68,10 @@ it("waarschuwt bij dubbele pinnen en bij servo en licht op één PWM-blok", () =
   expect(wiringProblems(m, { ...c, pins: { ...c.pins, licht: 14 } })[0]).toContain("GP14");
   expect(wiringProblems(m, { ...c, pins: { ...c.pins, licht: 17 } })[0]).toContain("storen elkaar");
   expect(mergeConfig(m, { pins: { sensor: 3, pomp: 17 } }).pins).toMatchObject({ sensor: 26, pomp: 17 });
+});
+
+it("Stop zet alleen uitgangen laag, nooit een sensorpin", () => {
+  const pins = (id: string) => { const p = plugins.find((x) => x.manifest.id === id)!; return outputPins(p.manifest, allOn(p)); };
+  expect(pins("slimme-kas")).toEqual([14, 15, 16]);
+  expect(pins("barge-bot")).toEqual([10, 11, 16, 18]);
 });

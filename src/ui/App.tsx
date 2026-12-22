@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { mergeConfig, wiringProblems } from "../plugins/config";
+import { mergeConfig, outputPins, wiringProblems } from "../plugins/config";
 import { programFiles } from "../plugins/files";
 import { plugins } from "../plugins/registry";
 import type { Challenge, KitConfig, Plugin } from "../plugins/types";
@@ -185,15 +185,36 @@ function Studio({ plugin, level, setLevel, openKits, reload }: { plugin: Plugin;
           {problems.length > 0 && <p className="note error">{problems[0]}</p>}
           <div className="row">
             <button className="btn primary" disabled={picoPanel.busy || !!problems.length || empty} onClick={() => void picoPanel.install({ ...programFiles(plugin), "main.py": code })}>{picoPanel.connected ? "Zet op de Pico" : "Kies je Pico"}</button>
-            {picoPanel.connected && <button className="btn" disabled={picoPanel.busy} onClick={() => void picoPanel.stop(Object.values(config.pins))}>Stop de Pico</button>}
+            {picoPanel.connected && <button className="btn" disabled={picoPanel.busy} onClick={() => void picoPanel.stop(outputPins(m, config))}>Stop de Pico</button>}
           </div>
           {empty && <p>Je programma is nog leeg. Maak eerst iets met blokken.</p>}
           <p role="status">{picoPanel.status}</p>
           {picoPanel.output && <LogView text={picoPanel.output} />}
-          <details><summary>Nieuwe Pico? Zet er eerst MicroPython op</summary><p>Dit hoeft maar één keer, en doe je samen met een begeleider. Houd het knopje BOOTSEL ingedrukt terwijl je de kabel aansluit. Sleep daarna het UF2-bestand van <a href="https://micropython.org/download/RPI_PICO/" target="_blank" rel="noreferrer">micropython.org</a> naar de schijf RPI-RP2.</p></details>
+          <NewPico />
         </>}
       </Dialog>}
     </div>
+  );
+}
+
+/** Elk model heeft een eigen MicroPython-bestand. Op de verpakking of de printplaat staat welk model je hebt. */
+const MODELS = [["Pico", "RPI_PICO", "RPI-RP2"], ["Pico W", "RPI_PICO_W", "RPI-RP2"], ["Pico 2", "RPI_PICO2", "RP2350"], ["Pico 2 W", "RPI_PICO2_W", "RP2350"]] as const;
+
+function NewPico() {
+  const [board, setBoard] = useState<string>("RPI_PICO");
+  const [, , drive] = MODELS.find((m) => m[1] === board)!;
+  return (
+    <details><summary>Staat je Pico niet in het lijstje? Zet er eerst MicroPython op</summary>
+      <p>Dit hoeft maar één keer, en doe je samen met een begeleider.</p>
+      <label className="field">Welke Pico heb je?<select id="pico-model" value={board} onChange={(e) => setBoard(e.target.value)}>{MODELS.map(([name, id]) => <option key={id} value={id}>{name}</option>)}</select></label>
+      <ol className="steps">
+        <li>Download het nieuwste .uf2-bestand van <a href={`https://micropython.org/download/${board}/`} target="_blank" rel="noreferrer">micropython.org</a>.</li>
+        <li>Trek de kabel los. Houd het knopje BOOTSEL ingedrukt en steek de kabel er weer in. Laat dan los.</li>
+        <li>Op je computer verschijnt een schijf met de naam {drive}. Sleep het .uf2-bestand erheen.</li>
+        <li>De schijf verdwijnt vanzelf. Dat hoort zo. Klik nu opnieuw op Kies je Pico.</li>
+      </ol>
+      <p>Zie je geen schijf? Probeer een andere kabel. Sommige kabels kunnen alleen opladen.</p>
+    </details>
   );
 }
 
@@ -219,7 +240,7 @@ function usePico(enabled: boolean) {
     setBusy(true);
     try { await work(); } catch (e) {
       const name = (e as Error).name;
-      if (name === "NotFoundError") setStatus("Je hebt nog geen Pico gekozen.");
+      if (name === "NotFoundError") setStatus("Je hebt nog geen Pico gekozen. Was het lijstje leeg? Dan staat er waarschijnlijk nog geen MicroPython op. Hieronder lees je hoe dat moet.");
       else if (name === "SecurityError") setStatus("Hier mag de browser geen USB gebruiken. Open de site in een eigen tabblad. Lukt het dan nog niet, vraag dan de beheerder van de school.");
       else if (name === "InvalidStateError" || name === "NetworkError") setStatus("De Pico is al in gebruik door een ander programma of tabblad. Sluit dat en probeer het opnieuw.");
       else setStatus(e instanceof PicoError ? e.message : explainError(String(e)));
