@@ -1,0 +1,8 @@
+Skillshapers Code
+Copyright 2026 Skillshapers
+
+De code valt onder de Apache License 2.0 (zie LICENSE).
+De naam Skillshapers, het logo (src/ui/logo.svg, public/favicon.svg) en de kitnamen vallen daar niet onder.
+
+Gebruikt onder andere: Blockly (Apache-2.0), Skulpt (MIT/PSF), CodeMirror (MIT), React (MIT),
+Plus Jakarta Sans en JetBrains Mono (SIL OFL 1.1).

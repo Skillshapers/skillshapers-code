@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Raspberry Pi Pico met een ledje">
+  <rect x="80" y="84" width="320" height="132" rx="8" fill="#0F5C2A"/>
+  <rect x="66" y="128" width="44" height="44" rx="4" fill="#B9BDC7" stroke="#1F2430" stroke-width="1.500"/>
+  <rect x="222" y="122" width="56" height="56" rx="4" fill="#1F2430"/><rect x="146" y="164" width="26" height="20" rx="3" fill="#FFFDF9"/><circle cx="159" cy="174" r="6" fill="#B9BDC7"/>
+  <g fill="none" stroke="#FEA609" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 15.500"><path d="M94 94H390"/><path d="M94 206H390"/></g>
+  <rect x="146" y="112" width="16" height="10" rx="2" fill="#E9E4DA"/>
+  <g data-show="led"><circle cx="154" cy="117" r="20" fill="#1FA463" opacity=".45"/><rect x="146" y="112" width="16" height="10" rx="2" fill="#5CFFA5"/></g>
+  <g font-family="'Plus Jakarta Sans Variable',Arial,sans-serif" font-size="14" font-weight="700" fill="#1F2430"><text x="154" y="70" text-anchor="middle">ledje</text><path d="M154 76V94" stroke="#1F2430" stroke-width="1.500"/><text x="250" y="244" text-anchor="middle">chip: <tspan data-text="temp">24 °C</tspan></text></g>
+</svg>

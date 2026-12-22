@@ -1,0 +1,296 @@
+{
+  "$schema": "../../schema/plugin.schema.json",
+  "id": "slimme-kas",
+  "name": "Slimme Kas",
+  "version": "0.1.0",
+  "status": "klaar",
+  "target": "pico",
+  "summary": "Meet hoe droog de grond is, geef water met een pomp en stuur het groeilicht.",
+  "notice": "Sluit altijd ook de 5V-adapter aan. Met alleen de USB-kabel krijgen de pomp, het groeilicht en de servo geen stroom.",
+  "python": {
+    "module": "slimme_kas",
+    "className": "SlimmeKas",
+    "variable": "kas",
+    "args": [
+      {
+        "name": "sensor",
+        "value": "{pin:sensor}"
+      },
+      {
+        "name": "pomp",
+        "value": "{pin:pomp}"
+      },
+      {
+        "name": "licht",
+        "value": "{pin:licht}"
+      },
+      {
+        "name": "servo",
+        "value": "{pin:servo}",
+        "needs": "servo"
+      },
+      {
+        "name": "droog",
+        "value": "{setting:droog}"
+      },
+      {
+        "name": "nat",
+        "value": "{setting:nat}"
+      }
+    ]
+  },
+  "parts": [
+    {
+      "id": "sensor",
+      "label": "Bodemvochtsensor",
+      "kind": "analog-in",
+      "help": "Stekker in SENSOR.",
+      "pins": [
+        {
+          "id": "sensor",
+          "label": "SENSOR-UIT",
+          "default": 26,
+          "allowed": [26, 27]
+        }
+      ],
+      "sim": {"min": 0, "max": 100, "start": 60, "unit": "%", "label": "Bodemvocht", "rawAtMin": "droog", "rawAtMax": "nat"}
+    },
+    {
+      "id": "pomp",
+      "label": "Pomp",
+      "kind": "digital-out",
+      "help": "Stekker in POMP.",
+      "pins": [
+        {
+          "id": "pomp",
+          "label": "POMP-IN",
+          "default": 14,
+          "allowed": [14, 15, 16, 17, 26, 27]
+        }
+      ]
+    },
+    {
+      "id": "licht",
+      "label": "Groeilicht",
+      "kind": "pwm-out",
+      "help": "Ledstrip in LICHT.",
+      "pins": [
+        {
+          "id": "licht",
+          "label": "LICHT-IN",
+          "default": 15,
+          "allowed": [14, 15, 16, 17, 26, 27]
+        }
+      ]
+    },
+    {
+      "id": "servo",
+      "label": "Servo voor een klep",
+      "kind": "servo",
+      "help": "Stekker in SERVO.",
+      "optional": true,
+      "pins": [
+        {
+          "id": "servo",
+          "label": "SERVO-IN",
+          "default": 16,
+          "allowed": [14, 15, 16, 17, 26, 27]
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "droog",
+      "label": "Meetwaarde in droge grond",
+      "help": "Houd de sensor in droge grond en lees het blok 'meetwaarde sensor' af.",
+      "default": 5000,
+      "min": 0,
+      "max": 65535
+    },
+    {"id": "nat", "label": "Meetwaarde in natte grond", "help": "Doe hetzelfde in goed natte grond.", "default": 45000, "min": 0, "max": 65535}
+  ],
+  "effects": [
+    {"when": "pomp", "change": "sensor", "perSecond": 12},
+    {"change": "sensor", "perSecond": -3}
+  ],
+  "categories": [
+    {
+      "name": "Slimme Kas",
+      "blocks": [
+        {
+          "id": "pomp",
+          "kind": "command",
+          "text": "pomp {seconden} seconden water",
+          "args": {
+            "seconden": {"type": "number", "default": 2, "min": 0, "max": 10}
+          },
+          "python": "kas.pomp({seconden})",
+          "help": "De pomp stopt vanzelf. Nooit langer dan 10 seconden per keer."
+        },
+        {
+          "id": "licht",
+          "kind": "command",
+          "text": "zet groeilicht op {procent} %",
+          "args": {
+            "procent": {"type": "number", "default": 100, "min": 0, "max": 100}
+          },
+          "python": "kas.licht({procent})",
+          "help": "0 is uit, 100 is vol aan."
+        },
+        {
+          "id": "klep",
+          "kind": "command",
+          "text": "draai klep naar {graden} graden",
+          "args": {
+            "graden": {"type": "number", "default": 90, "min": 0, "max": 180}
+          },
+          "python": "kas.klep({graden})",
+          "needs": ["servo"]
+        }
+      ]
+    },
+    {
+      "name": "Waarnemen",
+      "blocks": [
+        {"id": "bodemvocht", "kind": "value", "text": "bodemvocht (%)", "python": "kas.bodemvocht()", "help": "0 is kurkdroog, 100 is kletsnat."},
+        {
+          "id": "meetwaarde",
+          "kind": "value",
+          "text": "meetwaarde sensor",
+          "python": "kas.meetwaarde()",
+          "help": "Het getal dat de sensor echt meet. Nodig om te ijken."
+        }
+      ]
+    }
+  ],
+  "challenges": [
+    {
+      "title": "Laat het licht aan gaan",
+      "text": "Zet het groeilicht aan, wacht drie seconden en zet het weer uit.",
+      "tip": "Uit is hetzelfde als 0 procent.",
+      "example": [
+        {
+          "block": "licht",
+          "inputs": {"procent": 100}
+        },
+        {
+          "block": "wacht",
+          "inputs": {"SEC": 3}
+        },
+        {
+          "block": "licht",
+          "inputs": {"procent": 0}
+        }
+      ]
+    },
+    {
+      "title": "Hoe droog is de grond?",
+      "text": "Schrijf elke seconde het bodemvocht in het logboek. Schuif daarna aan de sensor en kijk wat er gebeurt.",
+      "example": [
+        {
+          "block": "herhaal_altijd",
+          "inputs": {
+            "DO": [
+              {
+                "block": "text_print",
+                "inputs": {
+                  "TEXT": {"block": "bodemvocht"}
+                }
+              },
+              {
+                "block": "wacht",
+                "inputs": {"SEC": 1}
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Geef water als het nodig is",
+      "text": "Meet steeds opnieuw. Is de grond droger dan 40 procent? Geef dan twee seconden water.",
+      "tip": "Wacht na elke meting even. Water heeft tijd nodig om in de grond te zakken.",
+      "example": [
+        {
+          "block": "herhaal_altijd",
+          "inputs": {
+            "DO": [
+              {
+                "block": "controls_if",
+                "inputs": {
+                  "IF0": {
+                    "block": "logic_compare",
+                    "fields": {"OP": "LT"},
+                    "inputs": {
+                      "A": {"block": "bodemvocht"},
+                      "B": 40
+                    }
+                  },
+                  "DO0": [
+                    {
+                      "block": "pomp",
+                      "inputs": {"seconden": 2}
+                    }
+                  ]
+                }
+              },
+              {
+                "block": "wacht",
+                "inputs": {"SEC": 1}
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Maak dag en nacht",
+      "text": "Laat het licht overdag aan zijn en 's nachts uit. Laat je kas intussen water blijven geven.",
+      "example": [
+        {
+          "block": "herhaal_altijd",
+          "inputs": {
+            "DO": [
+              {
+                "block": "licht",
+                "inputs": {"procent": 100}
+              },
+              {
+                "block": "wacht",
+                "inputs": {"SEC": 4}
+              },
+              {
+                "block": "controls_if",
+                "inputs": {
+                  "IF0": {
+                    "block": "logic_compare",
+                    "fields": {"OP": "LT"},
+                    "inputs": {
+                      "A": {"block": "bodemvocht"},
+                      "B": 40
+                    }
+                  },
+                  "DO0": [
+                    {
+                      "block": "pomp",
+                      "inputs": {"seconden": 2}
+                    }
+                  ]
+                }
+              },
+              {
+                "block": "licht",
+                "inputs": {"procent": 0}
+              },
+              {
+                "block": "wacht",
+                "inputs": {"SEC": 4}
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

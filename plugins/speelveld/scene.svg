@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Schip van bovenaf op het water">
+  <rect width="480" height="300" fill="#E3F0FF"/><path d="M60 220H330V90" fill="none" stroke="#FF6B00" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>
+  <g transform="translate(330 78) rotate(-90) scale(1.300)"><path d="M-30-13H18Q34-8 38 0Q34 8 18 13H-30Z" fill="#FF6B00" stroke="#1F2430" stroke-width="1.500"/><rect x="-26" y="-8" width="16" height="16" rx="2" fill="#D9D5CC" stroke="#1F2430"/><rect x="-4" y="-7" width="20" height="14" rx="1.500" fill="#1F2430" fill-opacity=".18"/></g>
+</svg>

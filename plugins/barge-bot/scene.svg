@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Barge Bot op het water, met een kade rechts">
+  <rect width="480" height="110" y="190" fill="#E3F0FF"/>
+  <path d="M0 208q15-7 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#8CC3F5" stroke-width="2"/>
+  <g data-shift="afstand" data-shift-from="-168" data-shift-to="0"><rect x="450" y="138" width="240" height="162" fill="#8A8378"/><path d="M450 138h240M450 170h240M450 202h240M450 234h240" stroke="#1F2430" stroke-opacity=".25" stroke-width="1.500"/><rect x="458" y="124" width="10" height="16" rx="3" fill="#1F2430"/></g>
+  <g>
+    <path d="M24 176H262L244 216H44Z" fill="#FF6B00"/><path d="M30 186H258M34 196H253M40 206H249" stroke="#1F2430" stroke-opacity=".18" stroke-width="1.500"/>
+    <rect x="44" y="122" width="58" height="54" rx="3" fill="#D9D5CC" stroke="#1F2430" stroke-width="1.500"/><rect x="54" y="134" width="38" height="24" rx="2" fill="#1F2430"/>
+    <rect x="122" y="162" width="70" height="14" rx="2" fill="#0F5C2A"/><path d="M102 160C112 150 114 158 124 164M102 168C112 162 114 166 122 170" fill="none" stroke="#6D28D9" stroke-width="2"/>
+    <path d="M58 122V104M86 122V104" stroke="#1F2430" stroke-width="2"/><circle cx="58" cy="98" r="8" fill="#E9E4DA" stroke="#1F2430" stroke-width="1.500"/><circle cx="86" cy="98" r="8" fill="#E9E4DA" stroke="#1F2430" stroke-width="1.500"/>
+    <g data-show="groen"><circle cx="58" cy="98" r="17" fill="#1FA463" opacity=".25"/><circle cx="58" cy="98" r="8" fill="#1FA463"/></g>
+    <g data-show="rood"><circle cx="86" cy="98" r="17" fill="#E5342B" opacity=".25"/><circle cx="86" cy="98" r="8" fill="#E5342B"/></g>
+    <rect x="236" y="154" width="22" height="20" rx="3" fill="#0B63B8"/><circle cx="258" cy="164" r="6" fill="#D9D5CC" stroke="#1F2430" stroke-width="1.500"/>
+    <path d="M272 152q9 12 0 24M282 146q14 18 0 36" fill="none" stroke="#0B63B8" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+    <g data-part="roer"><path data-rotate="roer" data-center="34,206" d="M34 200V236H16V206Z" fill="#4A4F5C"/></g>
+    <g data-part="motor"><path d="M42 226h14" stroke="#1F2430" stroke-width="3"/><ellipse cx="60" cy="226" rx="4" ry="13" fill="#4A4F5C"/><g data-show="motor"><path d="M2 222h16M0 232h20" stroke="#0B63B8" stroke-width="3" stroke-linecap="round"/></g></g>
+  </g>
+  <g font-family="'Plus Jakarta Sans Variable',Arial,sans-serif" font-size="14" font-weight="700" fill="#1F2430"><text x="146" y="260" text-anchor="middle"><tspan data-text="afstand">120 cm</tspan> tot de kade</text></g>
+</svg>

@@ -1,0 +1,241 @@
+{
+  "$schema": "../../schema/plugin.schema.json",
+  "id": "barge-bot",
+  "name": "Barge Bot",
+  "version": "0.1.0",
+  "status": "concept",
+  "target": "pico",
+  "summary": "Een binnenvaartschip dat obstakels ziet en waarschuwt met groen en rood licht.",
+  "notice": "De printplaat is nog in ontwerp. De pinnen hieronder zijn een voorstel en kunnen veranderen.",
+  "python": {
+    "module": "barge_bot",
+    "className": "BargeBot",
+    "variable": "schip",
+    "args": [
+      {
+        "name": "trig",
+        "value": "{pin:trig}"
+      },
+      {
+        "name": "echo",
+        "value": "{pin:echo}"
+      },
+      {
+        "name": "groen",
+        "value": "{pin:groen}"
+      },
+      {
+        "name": "rood",
+        "value": "{pin:rood}"
+      },
+      {
+        "name": "roer",
+        "value": "{pin:roer}",
+        "needs": "roer"
+      },
+      {
+        "name": "motor",
+        "value": "{pin:motor}",
+        "needs": "motor"
+      }
+    ]
+  },
+  "parts": [
+    {
+      "id": "afstand",
+      "label": "Ultrasoonsensor",
+      "kind": "ultrasonic",
+      "pins": [
+        {"id": "trig", "label": "TRIG", "default": 2},
+        {"id": "echo", "label": "ECHO", "default": 3}
+      ],
+      "sim": {"min": 2, "max": 200, "start": 120, "unit": "cm", "label": "Afstand tot de kade"}
+    },
+    {
+      "id": "groen",
+      "label": "Groene lamp",
+      "kind": "digital-out",
+      "pins": [
+        {"id": "groen", "label": "GROEN", "default": 10}
+      ]
+    },
+    {
+      "id": "rood",
+      "label": "Rode lamp",
+      "kind": "digital-out",
+      "pins": [
+        {"id": "rood", "label": "ROOD", "default": 11}
+      ]
+    },
+    {
+      "id": "roer",
+      "label": "Roer (servo)",
+      "kind": "servo",
+      "optional": true,
+      "pins": [
+        {"id": "roer", "label": "ROER", "default": 16}
+      ]
+    },
+    {
+      "id": "motor",
+      "label": "Schroef (motor)",
+      "kind": "pwm-out",
+      "optional": true,
+      "pins": [
+        {"id": "motor", "label": "MOTOR", "default": 18}
+      ]
+    }
+  ],
+  "effects": [
+    {"when": "motor", "change": "afstand", "perSecond": -25}
+  ],
+  "categories": [
+    {
+      "name": "Barge Bot",
+      "blocks": [
+        {
+          "id": "lamp",
+          "kind": "command",
+          "text": "zet {kleur} lamp {stand}",
+          "args": {
+            "kleur": {
+              "type": "choice",
+              "options": [
+                ["groene", "'groen'"],
+                ["rode", "'rood'"]
+              ]
+            },
+            "stand": {
+              "type": "choice",
+              "options": [
+                ["aan", "True"],
+                ["uit", "False"]
+              ]
+            }
+          },
+          "python": "schip.lamp({kleur}, {stand})"
+        },
+        {
+          "id": "roer",
+          "kind": "command",
+          "text": "draai roer naar {graden} graden",
+          "args": {
+            "graden": {"type": "number", "default": 0, "min": -45, "max": 45}
+          },
+          "python": "schip.roer({graden})",
+          "help": "-45 is bakboord, 0 is rechtdoor, 45 is stuurboord.",
+          "needs": ["roer"]
+        },
+        {
+          "id": "motor",
+          "kind": "command",
+          "text": "zet schroef op {procent} %",
+          "args": {
+            "procent": {"type": "number", "default": 50, "min": 0, "max": 100}
+          },
+          "python": "schip.motor({procent})",
+          "needs": ["motor"]
+        }
+      ]
+    },
+    {
+      "name": "Waarnemen",
+      "blocks": [
+        {
+          "id": "afstand",
+          "kind": "value",
+          "text": "afstand (cm)",
+          "python": "schip.afstand()",
+          "help": "Hoe ver is het dichtstbijzijnde obstakel? 400 betekent: niets gezien."
+        }
+      ]
+    }
+  ],
+  "challenges": [
+    {
+      "title": "Vrije baan",
+      "text": "Zet de groene lamp aan en laat de rode lamp knipperen.",
+      "example": [
+        {
+          "block": "lamp",
+          "fields": {"kleur": "'groen'", "stand": "True"}
+        },
+        {
+          "block": "controls_repeat_ext",
+          "inputs": {
+            "TIMES": 5,
+            "DO": [
+              {
+                "block": "lamp",
+                "fields": {"kleur": "'rood'", "stand": "True"}
+              },
+              {
+                "block": "wacht",
+                "inputs": {"SEC": 0.5}
+              },
+              {
+                "block": "lamp",
+                "fields": {"kleur": "'rood'", "stand": "False"}
+              },
+              {
+                "block": "wacht",
+                "inputs": {"SEC": 0.5}
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Botsingswaarschuwing",
+      "text": "Is de kade dichterbij dan 50 cm? Dan rood licht. Anders groen.",
+      "tip": "Vergeet niet de andere lamp uit te zetten.",
+      "example": [
+        {
+          "block": "herhaal_altijd",
+          "inputs": {
+            "DO": [
+              {
+                "block": "controls_ifelse",
+                "inputs": {
+                  "IF0": {
+                    "block": "logic_compare",
+                    "fields": {"OP": "LT"},
+                    "inputs": {
+                      "A": {"block": "afstand"},
+                      "B": 50
+                    }
+                  },
+                  "DO0": [
+                    {
+                      "block": "lamp",
+                      "fields": {"kleur": "'rood'", "stand": "True"}
+                    },
+                    {
+                      "block": "lamp",
+                      "fields": {"kleur": "'groen'", "stand": "False"}
+                    }
+                  ],
+                  "ELSE": [
+                    {
+                      "block": "lamp",
+                      "fields": {"kleur": "'groen'", "stand": "True"}
+                    },
+                    {
+                      "block": "lamp",
+                      "fields": {"kleur": "'rood'", "stand": "False"}
+                    }
+                  ]
+                }
+              },
+              {
+                "block": "wacht",
+                "inputs": {"SEC": 0.2}
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

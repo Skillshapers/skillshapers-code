@@ -1,0 +1,419 @@
+{
+  "$schema": "../../schema/plugin.schema.json",
+  "id": "speelveld",
+  "name": "Vrij programmeren",
+  "version": "0.2.0",
+  "status": "klaar",
+  "summary": "Bestuur een schip op het scherm. Je hebt er geen kit voor nodig.",
+  "target": "browser",
+  "python": {"module": "speelveld", "className": "Schip", "variable": "schip"},
+  "parts": [],
+  "categories": [
+    {
+      "name": "Beweging",
+      "blocks": [
+        {
+          "id": "neem_stappen",
+          "kind": "command",
+          "text": "neem {stappen} stappen",
+          "args": {"stappen": {"type": "number", "default": 10}},
+          "python": "schip.neem_stappen({stappen})"
+        },
+        {
+          "id": "draai_rechts",
+          "kind": "command",
+          "text": "draai ↻ {graden} graden",
+          "args": {"graden": {"type": "number", "default": 15}},
+          "python": "schip.draai_rechts({graden})"
+        },
+        {
+          "id": "draai_links",
+          "kind": "command",
+          "text": "draai ↺ {graden} graden",
+          "args": {"graden": {"type": "number", "default": 15}},
+          "python": "schip.draai_links({graden})"
+        },
+        {
+          "id": "ga_naar_plek",
+          "kind": "command",
+          "text": "ga naar {plek}",
+          "args": {"plek": {"type": "choice", "options": [["willekeurige positie", "'willekeurig'"], ["muisaanwijzer", "'muis'"]]}},
+          "python": "schip.ga_naar_plek({plek})"
+        },
+        {
+          "id": "ga_naar",
+          "kind": "command",
+          "text": "ga naar x: {x} y: {y}",
+          "args": {"x": {"type": "number", "default": 0}, "y": {"type": "number", "default": 0}},
+          "python": "schip.ga_naar({x}, {y})",
+          "help": "0, 0 is het midden."
+        },
+        {
+          "id": "schuif_naar",
+          "kind": "command",
+          "text": "schuif in {seconden} sec. naar x: {x} y: {y}",
+          "args": {"seconden": {"type": "number", "default": 1, "min": 0, "max": 30}, "x": {"type": "number", "default": 0}, "y": {"type": "number", "default": 0}},
+          "python": "schip.schuif_naar({seconden}, {x}, {y})"
+        },
+        {
+          "id": "richt_naar",
+          "kind": "command",
+          "text": "richt naar {graden} graden",
+          "args": {"graden": {"type": "number", "default": 90}},
+          "python": "schip.richt_naar({graden})",
+          "help": "0 is omhoog, 90 is rechts, 180 is omlaag, -90 is links."
+        },
+        {"id": "richt_naar_muis", "kind": "command", "text": "richt naar muisaanwijzer", "python": "schip.richt_naar_muis()"},
+        {
+          "id": "verander_x",
+          "kind": "command",
+          "text": "verander x met {stappen}",
+          "args": {"stappen": {"type": "number", "default": 10}},
+          "python": "schip.verander_x({stappen})"
+        },
+        {"id": "maak_x", "kind": "command", "text": "maak x {x}", "args": {"x": {"type": "number", "default": 0}}, "python": "schip.maak_x({x})"},
+        {
+          "id": "verander_y",
+          "kind": "command",
+          "text": "verander y met {stappen}",
+          "args": {"stappen": {"type": "number", "default": 10}},
+          "python": "schip.verander_y({stappen})"
+        },
+        {"id": "maak_y", "kind": "command", "text": "maak y {y}", "args": {"y": {"type": "number", "default": 0}}, "python": "schip.maak_y({y})"},
+        {"id": "keer_om", "kind": "command", "text": "keer om aan de rand", "python": "schip.keer_om_aan_de_rand()"},
+        {"id": "x", "kind": "value", "text": "x-positie", "python": "schip.x()"},
+        {"id": "y", "kind": "value", "text": "y-positie", "python": "schip.y()"},
+        {"id": "richting", "kind": "value", "text": "richting", "python": "schip.richting()"}
+      ]
+    },
+    {
+      "name": "Uiterlijken",
+      "blocks": [
+        {
+          "id": "zeg_sec",
+          "kind": "command",
+          "text": "zeg {tekst} {seconden} sec.",
+          "args": {"tekst": {"type": "text", "default": "Hallo!"}, "seconden": {"type": "number", "default": 2, "min": 0, "max": 60}},
+          "python": "schip.zeg({tekst}, {seconden})"
+        },
+        {"id": "zeg", "kind": "command", "text": "zeg {tekst}", "args": {"tekst": {"type": "text", "default": "Hallo!"}}, "python": "schip.zeg({tekst})"},
+        {
+          "id": "verander_grootte",
+          "kind": "command",
+          "text": "verander grootte met {procent}",
+          "args": {"procent": {"type": "number", "default": 10}},
+          "python": "schip.verander_grootte({procent})"
+        },
+        {
+          "id": "maak_grootte",
+          "kind": "command",
+          "text": "maak grootte {procent} %",
+          "args": {"procent": {"type": "number", "default": 100, "min": 10, "max": 400}},
+          "python": "schip.maak_grootte({procent})"
+        },
+        {"id": "verschijn", "kind": "command", "text": "verschijn", "python": "schip.verschijn()"},
+        {"id": "verdwijn", "kind": "command", "text": "verdwijn", "python": "schip.verdwijn()"},
+        {"id": "grootte", "kind": "value", "text": "grootte", "python": "schip.grootte()"}
+      ]
+    },
+    {
+      "name": "Geluid",
+      "blocks": [
+        {
+          "id": "geluid_wacht",
+          "kind": "command",
+          "text": "start geluid {geluid} en wacht",
+          "args": {"geluid": {"type": "choice", "options": [["scheepshoorn", "'hoorn'"], ["bel", "'bel'"], ["piep", "'piep'"]]}},
+          "python": "schip.start_geluid({geluid}, True)"
+        },
+        {
+          "id": "geluid",
+          "kind": "command",
+          "text": "start geluid {geluid}",
+          "args": {"geluid": {"type": "choice", "options": [["scheepshoorn", "'hoorn'"], ["bel", "'bel'"], ["piep", "'piep'"]]}},
+          "python": "schip.start_geluid({geluid})"
+        },
+        {"id": "stop_geluiden", "kind": "command", "text": "stop alle geluiden", "python": "schip.stop_geluiden()"},
+        {
+          "id": "speel_toon",
+          "kind": "command",
+          "text": "speel toon {hertz} hertz, {seconden} sec.",
+          "args": {"hertz": {"type": "number", "default": 220, "min": 50, "max": 2000}, "seconden": {"type": "number", "default": 0.5, "min": 0, "max": 5}},
+          "python": "schip.speel_toon({hertz}, {seconden})",
+          "help": "Een hoger getal klinkt hoger."
+        },
+        {
+          "id": "verander_volume",
+          "kind": "command",
+          "text": "verander volume met {procent}",
+          "args": {"procent": {"type": "number", "default": -10}},
+          "python": "schip.verander_volume({procent})"
+        },
+        {
+          "id": "maak_volume",
+          "kind": "command",
+          "text": "zet volume op {procent} %",
+          "args": {"procent": {"type": "number", "default": 100, "min": 0, "max": 100}},
+          "python": "schip.maak_volume({procent})"
+        },
+        {"id": "volume", "kind": "value", "text": "volume", "python": "schip.volume()"}
+      ]
+    },
+    {
+      "name": "Waarnemen",
+      "blocks": [
+        {
+          "id": "raak_ik",
+          "kind": "boolean",
+          "text": "raak ik {wat}?",
+          "args": {"wat": {"type": "choice", "options": [["rand", "'rand'"], ["muisaanwijzer", "'muis'"]]}},
+          "python": "schip.raak_ik({wat})"
+        },
+        {"id": "afstand_tot_muis", "kind": "value", "text": "afstand tot muisaanwijzer", "python": "schip.afstand_tot_muis()"},
+        {
+          "id": "vraag",
+          "kind": "command",
+          "text": "vraag {tekst} en wacht",
+          "args": {"tekst": {"type": "text", "default": "Hoe heet je schip?"}},
+          "python": "schip.vraag({tekst})",
+          "help": "Het programma wacht tot je antwoord geeft."
+        },
+        {"id": "antwoord", "kind": "value", "text": "antwoord", "python": "schip.antwoord()"},
+        {
+          "id": "toets",
+          "kind": "boolean",
+          "text": "toets {toets} ingedrukt?",
+          "args": {
+            "toets": {
+              "type": "choice",
+              "options": [
+                ["spatiebalk", "'spatie'"],
+                ["pijltje omhoog", "'omhoog'"],
+                ["pijltje omlaag", "'omlaag'"],
+                ["pijltje rechts", "'rechts'"],
+                ["pijltje links", "'links'"],
+                ["a", "'a'"],
+                ["b", "'b'"],
+                ["c", "'c'"],
+                ["d", "'d'"],
+                ["e", "'e'"],
+                ["f", "'f'"],
+                ["g", "'g'"],
+                ["h", "'h'"],
+                ["i", "'i'"],
+                ["j", "'j'"],
+                ["k", "'k'"],
+                ["l", "'l'"],
+                ["m", "'m'"],
+                ["n", "'n'"],
+                ["o", "'o'"],
+                ["p", "'p'"],
+                ["q", "'q'"],
+                ["r", "'r'"],
+                ["s", "'s'"],
+                ["t", "'t'"],
+                ["u", "'u'"],
+                ["v", "'v'"],
+                ["w", "'w'"],
+                ["x", "'x'"],
+                ["y", "'y'"],
+                ["z", "'z'"],
+                ["0", "'0'"],
+                ["1", "'1'"],
+                ["2", "'2'"],
+                ["3", "'3'"],
+                ["4", "'4'"],
+                ["5", "'5'"],
+                ["6", "'6'"],
+                ["7", "'7'"],
+                ["8", "'8'"],
+                ["9", "'9'"]
+              ]
+            }
+          },
+          "python": "schip.toets({toets})"
+        },
+        {"id": "muis_ingedrukt", "kind": "boolean", "text": "muis ingedrukt?", "python": "schip.muis_ingedrukt()"},
+        {"id": "muis_x", "kind": "value", "text": "muis x", "python": "schip.muis_x()"},
+        {"id": "muis_y", "kind": "value", "text": "muis y", "python": "schip.muis_y()"},
+        {
+          "id": "huidige",
+          "kind": "value",
+          "text": "huidige {wat}",
+          "args": {
+            "wat": {
+              "type": "choice",
+              "options": [
+                ["jaar", "'jaar'"],
+                ["maand", "'maand'"],
+                ["datum", "'datum'"],
+                ["dag van de week", "'dag'"],
+                ["uur", "'uur'"],
+                ["minuut", "'minuut'"],
+                ["seconde", "'seconde'"]
+              ]
+            }
+          },
+          "python": "schip.huidige({wat})",
+          "help": "Dag 1 is zondag, net als in Scratch."
+        }
+      ]
+    },
+    {
+      "name": "Pen",
+      "blocks": [
+        {"id": "wis_alles", "kind": "command", "text": "wis alles", "python": "schip.wis_alles()"},
+        {
+          "id": "pen",
+          "kind": "command",
+          "text": "pen {stand}",
+          "args": {"stand": {"type": "choice", "options": [["neer", "True"], ["op", "False"]]}},
+          "python": "schip.pen({stand})"
+        },
+        {
+          "id": "maak_penkleur",
+          "kind": "command",
+          "text": "maak penkleur {kleur}",
+          "args": {"kleur": {"type": "choice", "options": [["oranje", "'oranje'"], ["blauw", "'blauw'"], ["groen", "'groen'"], ["paars", "'paars'"]]}},
+          "python": "schip.maak_penkleur({kleur})"
+        },
+        {
+          "id": "verander_pendikte",
+          "kind": "command",
+          "text": "verander pendikte met {dikte}",
+          "args": {"dikte": {"type": "number", "default": 1}},
+          "python": "schip.verander_pendikte({dikte})"
+        },
+        {
+          "id": "maak_pendikte",
+          "kind": "command",
+          "text": "maak pendikte {dikte}",
+          "args": {"dikte": {"type": "number", "default": 5, "min": 1, "max": 50}},
+          "python": "schip.maak_pendikte({dikte})"
+        }
+      ]
+    }
+  ],
+  "challenges": [
+    {
+      "title": "Vaar een vierkant",
+      "text": "Laat een spoor achter en vaar een vierkant.",
+      "tip": "Vier keer hetzelfde doen? Gebruik een herhaling.",
+      "example": [
+        {"block": "pen", "fields": {"stand": "True"}},
+        {
+          "block": "controls_repeat_ext",
+          "inputs": {"TIMES": 4, "DO": [{"block": "neem_stappen", "inputs": {"stappen": 100}}, {"block": "draai_rechts", "inputs": {"graden": 90}}]}
+        }
+      ]
+    },
+    {
+      "title": "Van kade tot kade",
+      "text": "Vaar heen en weer en keer om zodra je de kade raakt.",
+      "example": [
+        {"block": "richt_naar", "inputs": {"graden": 70}},
+        {"block": "herhaal_altijd", "inputs": {"DO": [{"block": "neem_stappen", "inputs": {"stappen": 10}}, {"block": "keer_om"}]}}
+      ]
+    },
+    {
+      "title": "Zelf aan het roer",
+      "text": "Bestuur het schip met de pijltjestoetsen.",
+      "example": [
+        {"block": "pen", "fields": {"stand": "True"}},
+        {
+          "block": "herhaal_altijd",
+          "inputs": {
+            "DO": [
+              {
+                "block": "controls_if",
+                "inputs": {"IF0": {"block": "toets", "fields": {"toets": "'omhoog'"}}, "DO0": [{"block": "neem_stappen", "inputs": {"stappen": 5}}]}
+              },
+              {"block": "controls_if", "inputs": {"IF0": {"block": "toets", "fields": {"toets": "'links'"}}, "DO0": [{"block": "draai_links", "inputs": {"graden": 6}}]}},
+              {
+                "block": "controls_if",
+                "inputs": {"IF0": {"block": "toets", "fields": {"toets": "'rechts'"}}, "DO0": [{"block": "draai_rechts", "inputs": {"graden": 6}}]}
+              },
+              {"block": "wacht", "inputs": {"SEC": 0.03}}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Teken een ster",
+      "text": "Verander de getallen en ontdek welke vormen je kunt maken.",
+      "example": [
+        {"block": "pen", "fields": {"stand": "True"}},
+        {"block": "maak_penkleur", "fields": {"kleur": "'paars'"}},
+        {
+          "block": "controls_repeat_ext",
+          "inputs": {"TIMES": 5, "DO": [{"block": "neem_stappen", "inputs": {"stappen": 140}}, {"block": "draai_rechts", "inputs": {"graden": 144}}]}
+        }
+      ]
+    },
+    {
+      "title": "Doop je schip",
+      "text": "Vraag hoe je schip heet en laat het schip zich voorstellen.",
+      "example": [
+        {"block": "vraag", "inputs": {"tekst": "Hoe heet je schip?"}},
+        {"block": "geluid", "fields": {"geluid": "'hoorn'"}},
+        {"block": "zeg_sec", "inputs": {"tekst": {"block": "tekst_samen", "inputs": {"A": "Ik ben de ", "B": {"block": "antwoord"}}}, "seconden": 3}}
+      ]
+    },
+    {
+      "title": "Alarm op het water",
+      "text": "Laat het schip heen en weer varen. Druk op de spatiebalk om alarm te slaan.",
+      "tip": "Een signaal kan meer scripts tegelijk starten. Voeg er zelf een toe.",
+      "example": [
+        {
+          "block": "herhaal_altijd",
+          "inputs": {
+            "DO": [
+              {
+                "block": "neem_stappen",
+                "inputs": {
+                  "stappen": 4
+                }
+              },
+              {
+                "block": "keer_om"
+              }
+            ]
+          }
+        },
+        {
+          "block": "wanneer_toets",
+          "fields": {
+            "TOETS": "spatie"
+          }
+        },
+        {
+          "block": "zend_signaal",
+          "fields": {
+            "SIGNAAL": "alarm"
+          }
+        },
+        {
+          "block": "wanneer_signaal",
+          "fields": {
+            "SIGNAAL": "alarm"
+          }
+        },
+        {
+          "block": "geluid",
+          "fields": {
+            "geluid": "'hoorn'"
+          }
+        },
+        {
+          "block": "zeg_sec",
+          "inputs": {
+            "tekst": "Pas op!",
+            "seconden": 1
+          }
+        }
+      ]
+    }
+  ],
+  "renamed": {"vaar": "neem_stappen", "draai": "draai_rechts", "spoor": "pen", "kleur": "maak_penkleur", "toon": "zeg", "toeter": "speel_toon", "bij_de_kade": "raak_ik"}
+}

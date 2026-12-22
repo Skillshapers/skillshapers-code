@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Kweekbak met groeilicht, pomp en bodemvochtsensor">
+  <g fill="none" stroke="#1F2430" stroke-width="1.5">
+    <path d="M96 40H384M108 40V250M372 40V250" stroke="#8A8378" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <path data-opacity="licht" d="M140 58H340L372 206H108Z" fill="#FFD9F2" opacity="0"/>
+  <rect x="136" y="46" width="208" height="12" rx="4" fill="#4A4F5C"/>
+  <g fill="#E9E4DA"><circle cx="156" cy="56" r="4"/><circle cx="190" cy="56" r="4"/><circle cx="224" cy="56" r="4"/><circle cx="258" cy="56" r="4"/><circle cx="292" cy="56" r="4"/><circle cx="326" cy="56" r="4"/></g>
+  <g data-opacity="licht" fill="#FF6BC9" opacity="0"><circle cx="156" cy="56" r="4"/><circle cx="190" cy="56" r="4"/><circle cx="224" cy="56" r="4"/><circle cx="258" cy="56" r="4"/><circle cx="292" cy="56" r="4"/><circle cx="326" cy="56" r="4"/></g>
+  <path d="M128 206H352L342 254H138Z" fill="#B08A63"/>
+  <path data-opacity="sensor" d="M128 206H352L342 254H138Z" fill="#4B3422" opacity=".6"/>
+  <path d="M120 188H360L346 260H134Z" fill="#E3F0FF" fill-opacity=".35" stroke="#1F2430" stroke-width="1.5" stroke-linejoin="round"/>
+  <g stroke="#1B7A3D" stroke-width="3" fill="#2E9A54" stroke-linecap="round">
+    <path d="M172 206V170" fill="none"/><path d="M172 184C158 182 152 172 152 162C166 162 172 172 172 184ZM172 176C184 174 190 164 190 154C178 155 172 164 172 176Z" stroke="none"/>
+    <path d="M228 206V152" fill="none"/><path d="M228 176C212 174 205 162 205 150C221 151 228 162 228 176ZM228 164C243 162 250 149 250 137C236 138 228 149 228 164Z" stroke="none"/>
+    <path d="M284 206V166" fill="none"/><path d="M284 182C270 180 264 170 264 160C278 160 284 170 284 182ZM284 174C296 172 302 162 302 152C290 153 284 162 284 174Z" stroke="none"/>
+  </g>
+  <g><path d="M322 150V228" stroke="#1F2430" stroke-width="7" stroke-linecap="round"/><path d="M322 150C322 120 400 130 416 96" fill="none" stroke="#C2410C" stroke-width="2"/><rect x="310" y="140" width="24" height="22" rx="3" fill="#0F5C2A"/></g>
+  <g><path d="M34 196H92V262H34Z" fill="#E3F0FF" stroke="#1F2430" stroke-width="1.5"/><path d="M35.500 216H90.500V260.500H35.500Z" fill="#8CC3F5"/><rect x="50" y="236" width="26" height="20" rx="4" fill="#4A4F5C"/><path d="M63 236V176C63 164 72 158 84 158H140V196" fill="none" stroke="#8A8378" stroke-width="5" stroke-linejoin="round"/></g>
+  <g data-show="pomp" fill="#0B63B8"><path d="M63 234V176C63 164 72 158 84 158H140V192" fill="none" stroke="#0B63B8" stroke-width="3" stroke-dasharray="6 5" class="stroomt"/><circle cx="140" cy="200" r="4"/><circle cx="134" cy="209" r="3"/><circle cx="147" cy="210" r="3"/></g>
+  <g><rect x="398" y="70" width="60" height="40" rx="5" fill="#0F5C2A"/><rect x="408" y="80" width="30" height="16" rx="2" fill="#1F2430"/><circle cx="449" cy="80" r="3" fill="#1FA463"/></g>
+  <g font-family="'Plus Jakarta Sans Variable',Arial,sans-serif" font-size="14" font-weight="700" fill="#1F2430"><text x="34" y="284">pomp</text><text x="240" y="284" text-anchor="middle"><tspan data-text="sensor">60 %</tspan> vocht</text><text x="428" y="130" text-anchor="middle">Pico</text></g>
+</svg>

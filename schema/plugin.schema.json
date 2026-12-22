@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Skillshapers Code plugin",
+  "description": "Beschrijft een kit volledig als data: onderdelen, pinnen, blokken, simulatie en opdrachten. Geen JavaScript.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "version", "status", "summary", "target", "python", "parts", "categories", "challenges"],
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "node": {
+      "type": "object", "additionalProperties": false, "required": ["block"],
+      "properties": {
+        "block": { "type": "string" },
+        "fields": { "type": "object" },
+        "inputs": { "type": "object", "additionalProperties": { "anyOf": [ { "$ref": "#/definitions/node" }, { "type": "array", "items": { "$ref": "#/definitions/node" } }, { "type": "number" }, { "type": "string" } ] } }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "name": { "type": "string", "maxLength": 30 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "status": { "enum": ["klaar", "concept"] },
+    "summary": { "type": "string", "maxLength": 140 },
+    "target": { "enum": ["browser", "pico"] },
+    "notice": { "type": "string" },
+    "python": {
+      "type": "object", "additionalProperties": false, "required": ["module", "className", "variable"],
+      "properties": {
+        "module": { "$ref": "#/definitions/id" },
+        "className": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+        "variable": { "$ref": "#/definitions/id" },
+        "args": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "value"], "properties": { "name": { "$ref": "#/definitions/id" }, "value": { "type": "string" }, "needs": { "type": "string" } } } }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "label", "kind", "pins"],
+        "properties": {
+          "id": { "$ref": "#/definitions/id" },
+          "label": { "type": "string" },
+          "kind": { "enum": ["analog-in", "digital-in", "digital-out", "pwm-out", "servo", "ultrasonic", "onboard-led", "internal-temp"] },
+          "help": { "type": "string" },
+          "optional": { "type": "boolean" },
+          "enabledByDefault": { "type": "boolean" },
+          "pins": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "default"], "properties": { "id": { "$ref": "#/definitions/id" }, "label": { "type": "string" }, "default": { "type": "integer", "minimum": 0, "maximum": 28 }, "allowed": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 28 } } } } },
+          "sim": { "type": "object", "additionalProperties": false, "required": ["min", "max", "start"], "properties": { "min": { "type": "number" }, "max": { "type": "number" }, "start": { "type": "number" }, "unit": { "type": "string" }, "label": { "type": "string" }, "rawAtMin": { "anyOf": [{ "type": "string" }, { "type": "number" }] }, "rawAtMax": { "anyOf": [{ "type": "string" }, { "type": "number" }] } } }
+        }
+      }
+    },
+    "settings": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "default", "min", "max"], "properties": { "id": { "$ref": "#/definitions/id" }, "label": { "type": "string" }, "help": { "type": "string" }, "default": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" } } } },
+    "effects": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["change", "perSecond"], "properties": { "when": { "type": "string" }, "change": { "type": "string" }, "perSecond": { "type": "number" } } } },
+    "categories": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "blocks"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 20 },
+          "blocks": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "kind", "text", "python"],
+              "properties": {
+                "id": { "$ref": "#/definitions/id" },
+                "kind": { "enum": ["command", "value", "boolean"] },
+                "text": { "type": "string", "maxLength": 80 },
+                "help": { "type": "string" },
+                "python": { "type": "string", "description": "Precies één aanroep op de kitvariabele.", "pattern": "^[a-z_]+\\.[a-z_]+\\([^\\n]*\\)$" },
+                "needs": { "type": "array", "items": { "type": "string" } },
+                "args": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "oneOf": [
+                      { "type": "object", "additionalProperties": false, "required": ["type", "default"], "properties": { "type": { "const": "number" }, "default": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" } } },
+                      { "type": "object", "additionalProperties": false, "required": ["type", "default"], "properties": { "type": { "const": "text" }, "default": { "type": "string" } } },
+                      { "type": "object", "additionalProperties": false, "required": ["type", "options"], "properties": { "type": { "const": "choice" }, "options": { "type": "array", "minItems": 2, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } } } } }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "renamed": { "type": "object", "additionalProperties": { "type": "string" } },
+    "challenges": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["title", "text", "example"], "properties": { "title": { "type": "string" }, "text": { "type": "string" }, "tip": { "type": "string" }, "example": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/node" } } } } }
+  }
+}

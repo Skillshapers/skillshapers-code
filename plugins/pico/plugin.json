@@ -1,0 +1,116 @@
+{
+  "$schema": "../../schema/plugin.schema.json",
+  "id": "pico",
+  "name": "Alleen een Pico",
+  "version": "0.1.0",
+  "status": "klaar",
+  "target": "pico",
+  "summary": "Geen kit bij de hand? Begin met het ledje dat al op de Pico zit.",
+  "python": {"module": "pico_bord", "className": "PicoBord", "variable": "pico"},
+  "parts": [
+    {
+      "id": "led",
+      "label": "Ledje op de Pico",
+      "kind": "onboard-led",
+      "pins": []
+    },
+    {
+      "id": "temp",
+      "label": "Temperatuur van de chip",
+      "kind": "internal-temp",
+      "pins": [],
+      "sim": {"min": 0, "max": 50, "start": 24, "unit": "°C", "label": "Temperatuur"}
+    }
+  ],
+  "categories": [
+    {
+      "name": "Pico",
+      "blocks": [
+        {
+          "id": "led",
+          "kind": "command",
+          "text": "zet ledje {stand}",
+          "args": {
+            "stand": {
+              "type": "choice",
+              "options": [
+                ["aan", "True"],
+                ["uit", "False"]
+              ]
+            }
+          },
+          "python": "pico.led({stand})"
+        },
+        {
+          "id": "knipper",
+          "kind": "command",
+          "text": "knipper {keer} keer",
+          "args": {
+            "keer": {"type": "number", "default": 3, "min": 0, "max": 50}
+          },
+          "python": "pico.knipper({keer})"
+        }
+      ]
+    },
+    {
+      "name": "Waarnemen",
+      "blocks": [
+        {"id": "temperatuur", "kind": "value", "text": "temperatuur (°C)", "python": "pico.temperatuur()"}
+      ]
+    }
+  ],
+  "challenges": [
+    {
+      "title": "Hallo Pico",
+      "text": "Laat het ledje drie keer knipperen. Lukt dat, dan werkt je Pico.",
+      "example": [
+        {
+          "block": "knipper",
+          "inputs": {"keer": 3}
+        }
+      ]
+    },
+    {
+      "title": "Warme vingers",
+      "text": "Leg je vinger op de chip. Gaat de temperatuur boven 28 graden, dan gaat het ledje aan.",
+      "example": [
+        {
+          "block": "herhaal_altijd",
+          "inputs": {
+            "DO": [
+              {
+                "block": "controls_ifelse",
+                "inputs": {
+                  "IF0": {
+                    "block": "logic_compare",
+                    "fields": {"OP": "GT"},
+                    "inputs": {
+                      "A": {"block": "temperatuur"},
+                      "B": 28
+                    }
+                  },
+                  "DO0": [
+                    {
+                      "block": "led",
+                      "fields": {"stand": "True"}
+                    }
+                  ],
+                  "ELSE": [
+                    {
+                      "block": "led",
+                      "fields": {"stand": "False"}
+                    }
+                  ]
+                }
+              },
+              {
+                "block": "wacht",
+                "inputs": {"SEC": 0.5}
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
